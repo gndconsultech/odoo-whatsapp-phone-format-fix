@@ -1,0 +1,97 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12 text-center" style="padding: 32px 0 16px;">
+            <h2 class="oe_slogan" style="color:#25D366;">WhatsApp Phone Format Fix</h2>
+            <h3 class="oe_slogan">Fix WhatsApp reply errors for countries with a leading zero in their national phone number</h3>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">The Problem</h2>
+        <div class="oe_span12">
+            <p style="font-size:15px; text-align:center; max-width:720px; margin:0 auto;">
+                In some countries (e.g. Ivory Coast +225), mobile numbers include a <strong>leading zero</strong>
+                in the national part — for example <code>+225 07 XX XX XX XX</code>.
+                When a customer replies to a WhatsApp template message, Odoo incorrectly drops that leading zero
+                when storing the conversation channel phone number. This causes two symptoms:
+            </p>
+            <div class="oe_row" style="margin-top:24px;">
+                <div class="oe_span6 text-center">
+                    <span style="font-size:40px;">✗</span>
+                    <h4>Replies fail</h4>
+                    <p>Sending a reply from the Discussion channel raises a <em>"Wrong Number Format"</em> error.</p>
+                </div>
+                <div class="oe_span6 text-center">
+                    <span style="font-size:40px;">⛓</span>
+                    <h4>Duplicate channels</h4>
+                    <p>Two separate Discussion channels are created for the same customer — one that receives messages, one that can send but never receives replies.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">The Fix</h2>
+        <div class="oe_span12 text-center">
+            <p style="font-size:15px; max-width:720px; margin:0 auto;">
+                This module overrides the two Odoo methods responsible for formatting the WhatsApp number.
+                Instead of reconstructing the number from the integer <code>national_number</code> field
+                (which silently drops leading zeros in Python), it derives the WhatsApp format directly
+                from the E164 result — which already contains all digits, including the leading zero.
+            </p>
+            <div class="oe_row" style="margin-top:24px;">
+                <div class="oe_span4 text-center">
+                    <span style="font-size:36px;">🔧</span>
+                    <h4>No source changes</h4>
+                    <p>Uses standard Odoo model inheritance (<code>_inherit</code>). Odoo source code is never touched.</p>
+                </div>
+                <div class="oe_span4 text-center">
+                    <span style="font-size:36px;">✓</span>
+                    <h4>Correct number stored</h4>
+                    <p><code>+2250702345678</code> is stored as <code>2250702345678</code> — all 13 digits preserved.</p>
+                </div>
+                <div class="oe_span4 text-center">
+                    <span style="font-size:36px;">💬</span>
+                    <h4>Replies work</h4>
+                    <p>A single channel is created per customer and replies are sent without errors.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Affected Countries</h2>
+        <div class="oe_span12 text-center">
+            <p style="font-size:15px; max-width:640px; margin:0 auto;">
+                Any country where mobile numbers start with a leading zero in the national part
+                and where the <code>italian_leading_zero</code> flag is not set in the phonenumbers library metadata.
+                Known affected country:
+            </p>
+            <ul style="display:inline-block; text-align:left; margin-top:12px; font-size:15px;">
+                <li><strong>Ivory Coast (CI, +225)</strong> — numbers reformed to 10 digits starting with 01, 05 or 07</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Configuration</h2>
+        <div class="oe_span12 text-center">
+            <p style="font-size:15px; max-width:640px; margin:0 auto;">
+                No configuration required. Simply install the module — the fix is applied automatically.
+            </p>
+            <p style="font-size:14px; color:#888; margin-top:16px; max-width:640px; margin-left:auto; margin-right:auto;">
+                <strong>Note:</strong> WhatsApp Discussion channels created <em>before</em> installation may still
+                hold the incorrect (shortened) number. Delete those channels and let them be recreated
+                the next time the customer sends a message.
+            </p>
+        </div>
+    </div>
+</section>
